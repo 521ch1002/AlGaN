@@ -1,0 +1,259 @@
+      dimension      3
+      units          metal
+      atom_style     atomic
+      boundary       p p f
+read_data GaN-AlN-Base.lmp # [ to include the crystalline GaN bolck]
+region deleteatom prism 0  95.700 0 82.878631142171  10.43 130.250  -47.85 0 0 # [ to create the desired substrate]
+delete_atoms region deleteatom
+
+
+pair_style      sw                #[ selection of SW potential]
+pair_coeff      * * AlGaN.SW Ga N Al # [ to include the pair potential data from file AlGaN.sw]
+
+neighbor          2.0 bin
+neigh_modify    delay 0 every 1
+
+
+region         substrate prism 0  95.700 0 82.878631142171  0 2.61 -47.85 0 0 #[ selection bottom layer atom]
+group          sub region substrate
+fix            friz  sub setforce 0.0 0.0 0.0 region substrate                # [ bottom layer atoms are set to immobile]  
+
+region          upper-substrate prism 0  95.700 0 82.878631142171   4.55 7.82 -47.85 0 0  # [ selection of mid layer atoms to create NVT region]
+group          nv region upper-substrate
+
+
+group           addatoms type 1 2 3
+compute         add addatoms temp
+compute_modify  add dynamic/dof yes extra/dof 0
+
+fix             ref addatoms wall/reflect zlo EDGE zhi EDGE             # [ the top edge of the simulation box set as reflect wall] 
+fix             add addatoms nve                     # [ NVE simulation condition applied]
+fix             2 nv nvt temp 2400 2400 0.01         # [NVT simulation condition applied ]
+
+region          slab prism 0  95.700 0 82.878631142171 85 86.5 -47.85 0 0  # [ region is defined to make deposition from a given height] 
+
+fix             Ga1 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3  #[ addition of Ga atom with velocity 5.3 Angstrom/ PS in -Z direction ]
+fix             N1 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7  #[ addition of N atom with 11.7 Angstrom/ PS in -Z direction ]
+fix             Al1 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.4   #[ addition of Al atom with 8.4 Angstrom/ PS in -Z direction ]
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum1 all atom 50000 dump-mix1.deposit.atom     
+timestep        0.001
+run              4600000
+undump          dum1
+write_data data.layer1
+unfix 2
+unfix N1
+unfix Ga1
+unfix  Al1
+
+region  reg2 prism 0  95.700 0 82.878631142171   4.55 7.82 -47.85 0 0
+group       g2 region reg2
+fix             f2 g2 nvt temp 2400 2400 0.01
+fix             Ga2 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N2 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al2 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum2 all atom 50000 dump-mix2.deposit.atom
+timestep        0.001
+run             4600000
+undump          dum2
+write_data data.layer2
+unfix f2
+unfix N2
+unfix Ga2
+unfix  Al2
+
+region  reg3 prism 0  95.700 0 82.878631142171   4.55 10.42 -47.85 0 0
+group       g3 region reg3
+fix             f3 g3 nvt temp 2400 2400 0.01
+fix             Ga3 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N3 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al3 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum3 all atom 50000 dump-mix3.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum3
+write_data data.layer3
+unfix f3
+unfix N3
+unfix Ga3
+unfix  Al3
+
+region  reg4 prism 0  95.700 0 82.878631142171   4.55 13.025 -47.85 0 0
+group       g4 region reg4
+fix             f4 g4 nvt temp 2400 2400 0.01
+fix             Ga4 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N4 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al4 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum4 all atom 50000 dump-mix4.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum4
+write_data data.layer4
+unfix f4
+unfix N4
+unfix Ga4
+unfix  Al4
+
+region  reg5 prism 0  95.700 0 82.878631142171   4.55 15.63 -47.85 0 0
+group       g5 region reg5
+fix             f5 g5 nvt temp 2400 2400 0.01
+fix             Ga5 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N5 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al5 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum5 all atom 50000 dump-mix5.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum5
+write_data data.layer5
+unfix f5
+unfix N5
+unfix Ga5
+unfix  Al5
+
+region  reg6 prism 0  95.700 0 82.878631142171   4.55 15.63 -47.85 0 0
+group       g6 region reg6
+fix             f6 g6 nvt temp 2400 2400 0.01
+fix             Ga6 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N6 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al6 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum6 all atom 50000 dump-mix6.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum6
+write_data data.layer6
+unfix f6
+unfix N6
+unfix Ga6
+unfix  Al6
+
+region  reg7 prism 0  95.700 0 82.878631142171   4.55 18.235 -47.85 0 0
+group       g7 region reg7
+fix             f7 g7 nvt temp 2400 2400 0.01
+fix             Ga7 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N7 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al7 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum7 all atom 50000 dump-mix7.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum7
+write_data data.layer7
+unfix f7
+unfix N7
+unfix Ga7
+unfix  Al7
+
+region  reg8 prism 0  95.700 0 82.878631142171   4.55 20.84 -47.85 0 0
+group       g8 region reg8
+fix             f8 g8 nvt temp 2400 2400 0.01
+fix             Ga8 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N8 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al8 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum8 all atom 50000 dump-mix8.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum8
+write_data data.layer8
+unfix f8
+unfix N8
+unfix Ga8
+unfix  Al8
+
+region  reg9 prism 0  95.700 0 82.878631142171   4.55 23.445 -47.85 0 0
+group       g9 region reg9
+fix             f9 g9 nvt temp 2400 2400 0.01
+fix             Ga9 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N9 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al9 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum9 all atom 50000 dump-mix9.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum9
+write_data data.layer9
+unfix f9
+unfix N9
+unfix Ga9
+unfix  Al9
+
+region  reg10 prism 0  95.700 0 82.878631142171   4.55 26.05 -47.85 0 0
+group       g10 region reg10
+fix             f10 g10 nvt temp 2400 2400 0.01
+fix             Ga10 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N10 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al10 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum10 all atom 50000 dump-mix10.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum10
+write_data data.layer10
+unfix f10
+unfix N10
+unfix Ga10
+unfix  Al10
+
+region  reg11 prism 0  95.700 0 82.878631142171   4.55 28.655 -47.85 0 0
+group       g11 region reg11
+fix             f11 g11 nvt temp 2400 2400 0.01
+fix             Ga11 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N11 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al11 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum11 all atom 50000 dump-mix11.deposit.atom
+timestep        0.001
+run              4600000
+undump          dum11
+write_data data.layer11
+unfix f11
+unfix N11
+unfix Ga11
+unfix  Al11
+
+region  reg12 prism 0  95.700 0 82.878631142171   4.55 36.47 -47.85 0 0
+group       g12 region reg12
+fix             f12 g12 nvt temp 2400 2400 0.01
+fix             Ga12 addatoms deposit 810  1 5500 12345 region slab near 1.5 vz -5.3 -5.3
+fix             N12 addatoms deposit 900 2 5000 12345 region slab near 1.5 vz -11.7 -11.7
+fix             Al12 addatoms deposit 90 3 50000 12345 region slab near 1.5 vz -8.4 -8.47
+thermo_style    custom step atoms temp epair etotal press
+thermo          5000
+thermo_modify   temp add
+ dump       dum12 all atom 50000 dump-mix12.deposit.atom
+timestep        0.001
+run              5000000
+undump          dum12
+write_data data.layer12
+unfix f12
+unfix N12
+unfix Ga12
+unfix  Al12
+
